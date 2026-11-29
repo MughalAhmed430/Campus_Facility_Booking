@@ -1,7 +1,9 @@
 // Phase 7: a facility's rules, services, directions and contact details, and its photo
 // gallery (credited, content-checked, visible to every signed-in user).
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { startTestServer } from './helpers/test-server.js';
 
 let server;
@@ -73,8 +75,10 @@ test('photos: a credit is required, the content is checked, everyone signed in s
   assert.equal((await fetch(`${server.baseUrl}/api/facility-images/${image.id}`, { headers: { Cookie: student } })).status, 404);
 });
 
-test('branding: no university logo is installed in the repository, so none is offered', async () => {
+// The logo is not in the repository; it is installed locally (client/assets/brand/README.md).
+test('branding: the university logo is offered exactly when its file is installed', async () => {
+  const installed = existsSync(fileURLToPath(new URL('../../client/assets/brand/kdu-logo.png', import.meta.url)));
   const response = await server.request('/branding');
   assert.equal(response.status, 200);
-  assert.deepEqual(response.body.data, { logo: null });
+  assert.deepEqual(response.body.data, { logo: installed ? '/assets/brand/kdu-logo.png' : null });
 });

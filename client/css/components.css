@@ -1457,9 +1457,12 @@
 }
 
 /* ---- Brand: the university's logo, when its file is installed ----------------------- */
+/* The installed file is the reversed logo for the dark header: white wordmark, the
+   crest with a white keyline, transparent background (see client/assets/brand). */
 .brand__logo {
   display: none;
-  height: 2.25rem;
+  flex: none;
+  height: 2.75rem;
   width: auto;
 }
 
@@ -1467,8 +1470,55 @@
   display: block;
 }
 
-.brand.has-logo .brand__mark {
+/* The logo already names the university, so only the service name stands beside it,
+   set off by a thin rule. */
+.brand.has-logo .brand__mark,
+.brand.has-logo .brand__sub {
   display: none;
+}
+
+.brand.has-logo .brand__text {
+  padding-left: var(--space-3);
+  border-left: 1px solid rgb(255 255 255 / 0.3);
+}
+
+.brand.has-logo .brand__name {
+  font-size: var(--text-sm);
+  letter-spacing: 0.01em;
+}
+
+/* Footer: the logo above the service name, in place of the calendar mark. */
+.footer__brand .brand__logo {
+  height: 3rem;
+  justify-self: start;
+  margin-bottom: var(--space-1);
+}
+
+.footer__brand.has-logo .brand__logo {
+  display: block;
+}
+
+.footer__brand.has-logo .footer__mark {
+  display: none;
+}
+
+/* Phones: the logo alone, smaller, so the theme switch and Menu still fit. */
+@media (max-width: 30em) {
+  .brand.has-logo .brand__logo {
+    height: 2.125rem;
+  }
+
+  /* Hidden visually only: the link's name still includes the service name. */
+  .brand.has-logo .brand__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .footer-credit {

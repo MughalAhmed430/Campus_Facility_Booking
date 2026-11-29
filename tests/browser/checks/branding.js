@@ -1,6 +1,10 @@
 // Phase 7: the grouped menu (keyboard and pointer), the student-project label, facility
 // rules, services, contact and photos.
+import { existsSync } from 'node:fs';
 import { ACCOUNTS } from '../harness.js';
+
+// The university logo is installed locally, not committed (client/assets/brand/README.md).
+const LOGO_INSTALLED = existsSync(new URL('../../../client/assets/brand/kdu-logo.png', import.meta.url));
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
@@ -9,8 +13,16 @@ export default async function branding(t) {
   const { page } = await t.newPage({ width: 1280 });
   await t.signIn(page, ACCOUNTS.student, '/pages/dashboard.html');
   await page.waitForSelector('#dashboard-stats .stat');
-  t.check('footer: labelled a student project; no permission line without the university logo',
-    /Student project/.test(await page.textContent('.app-footer')) && !(await page.isVisible('[data-footer-credit]')));
+  if (LOGO_INSTALLED) {
+    await page.waitForSelector('.app-header .brand.has-logo');
+    await page.waitForSelector('.footer__brand.has-logo');
+    t.check('logo: in the header and the footer, in place of the calendar mark, named for screen readers',
+      await page.isVisible('.app-header .brand__logo') && !(await page.isVisible('.app-header .brand__mark'))
+        && await page.isVisible('.footer__brand .brand__logo') && !(await page.isVisible('.footer__mark'))
+        && (await page.getAttribute('.app-header .brand__logo', 'alt')) === 'Kyungdong University');
+  }
+  t.check(`footer: labelled a student project; ${LOGO_INSTALLED ? 'the permission line with the logo' : 'no permission line without the university logo'}`,
+    /Student project/.test(await page.textContent('.app-footer')) && (await page.isVisible('[data-footer-credit]')) === LOGO_INSTALLED);
 
   // ---- The menu (administrators have the grouped Facilities Office menu) -------------------
   const { page: menu } = await t.newPage({ width: 1280 });

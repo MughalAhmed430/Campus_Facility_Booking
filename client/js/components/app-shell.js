@@ -293,7 +293,7 @@ function isCurrent(item) {
 // The university's logo, used with permission, is not part of the repository: it is
 // copied to client/assets/brand/kdu-logo.png (see the README there). GET /api/branding
 // says whether it is installed; the answer is kept for the browser session. Until then
-// the header shows the project's own calendar mark and the footer has no credit line.
+// the header and footer show the project's own calendar mark and no credit line.
 const BRAND_KEY = 'campus-booking:brand-logo';
 let logoUrl = null;
 let logoShown = false;
@@ -309,7 +309,9 @@ function loadBranding() {
     logoUrl = url || null;
     for (const img of document.querySelectorAll('.brand__logo')) if (logoUrl) img.src = logoUrl;
   };
-  if (known !== null) {
+  // Only a found logo is reused; "no logo" is asked again, so a logo installed while a
+  // tab is open shows on the next page load.
+  if (known) {
     apply(known);
     return;
   }
@@ -324,7 +326,9 @@ function loadBranding() {
 }
 
 function brand(href) {
-  const logo = h('img', { class: 'brand__logo', alt: '' });
+  // With the logo shown, the "Kyungdong University" line is hidden (the logo says it),
+  // so the image carries that name for screen readers.
+  const logo = h('img', { class: 'brand__logo', alt: 'Kyungdong University' });
   if (logoUrl) logo.src = logoUrl;
   logo.addEventListener('load', () => {
     logoShown = true;
@@ -341,7 +345,7 @@ function brand(href) {
   return h('a', { class: `brand${logoShown ? ' has-logo' : ''}`, href },
     logo,
     mark,
-    h('span', {},
+    h('span', { class: 'brand__text' },
       h('span', { class: 'brand__name' }, 'Campus Facility Booking'),
       h('span', { class: 'brand__sub' }, 'Kyungdong University')));
 }
@@ -488,11 +492,16 @@ const FOOTER_LINKS = {
 
 function renderFooter(footer, user = null) {
   const columns = FOOTER_LINKS[user?.role] ?? FOOTER_LINKS.guest;
-  const mark = svgIcon(['M7 3v3', 'M17 3v3', 'M4 8h16', 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', 'M9 14l2 2 4-4']);
+  const mark = svgIcon(['M7 3v3', 'M17 3v3', 'M4 8h16', 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', 'M9 14l2 2 4-4'], { class: 'footer__mark' });
+  // The university's logo replaces the calendar mark here too, once it has loaded.
+  const logo = h('img', { class: 'brand__logo', alt: 'Kyungdong University' });
+  if (logoUrl) logo.src = logoUrl;
+  logo.addEventListener('load', () => logo.closest('.footer__brand')?.classList.add('has-logo'));
   footer.replaceChildren(
     h('div', { class: 'container' },
       h('div', { class: 'footer__top' },
-        h('div', { class: 'footer__brand' },
+        h('div', { class: `footer__brand${logoShown ? ' has-logo' : ''}` },
+          logo,
           h('p', { class: 'footer__name' }, mark, 'Campus Facility Booking'),
           h('p', { class: 'footer__about' },
             'Reserve classrooms, laboratories and meeting rooms, and keep up with University Notices: one place to book campus facilities at Kyungdong University.'),
